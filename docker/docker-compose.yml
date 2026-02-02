@@ -1,0 +1,56 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    build:
+      context: ..
+      dockerfile: docker/postgres.Dockerfile
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-azntai}
+    ports:
+      - "5532:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - azntai-network
+
+  # # All apps in single container
+  app:
+    build:
+      context: ..
+      dockerfile: docker/platform.Dockerfile
+      target: production
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - CORE_DATABASE_URL=postgres://postgres:password@postgres:5432/azntai
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - TA_SERVICE_URL=http://localhost:3001
+      - ADMIN_SERVICE_URL=http://localhost:3002
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - BETTER_AUTH_BASE_URL=http://localhost:3000
+      - WORKER_MAX_CONCURRENT=5
+      - WORKER_BATCH_SIZE=10
+      - WORKER_POLL_INTERVAL_MS=1000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - azntai-network
+    
+volumes:
+  postgres_data:
+
+networks:
+  azntai-network:
+    driver: bridge

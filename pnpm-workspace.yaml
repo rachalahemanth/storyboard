@@ -1,0 +1,28 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+catalog:
+  # Database
+  drizzle-orm: "^0.45.1"
+  drizzle-kit: "^0.31.8"
+  pg: "^8.17.2"
+  "@types/pg": "^8.16.0"
+
+  # Auth
+  better-auth: "^1.4.18"
+
+  # AI
+  ai: "6.0.61"
+  "@ai-sdk/openai": "^3.0.22"
+  "@ai-sdk/react": "^3.0.15"
+
+  # Runtime
+  zod: "^4.3.6"
+  nanoid: "^5.1.6"
+
+  # Dev tools
+  typescript: "^5.9.3"
+  tsx: "^4.21.0"
+  dotenv: "^17.2.3"
+  "@types/node": "^25.1.0"

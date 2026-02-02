@@ -1,0 +1,25 @@
+{
+  "name": "azntai-verticals",
+  "private": true,
+  "scripts": {
+    "start": "turbo run start",
+    "build": "turbo run build",
+    "dev": "turbo run dev dev:worker",
+    "dev:app": "turbo run dev",
+    "dev:worker": "turbo run dev:worker",
+    "db:setup": "tsx scripts/db-setup.ts",
+    "seed:products": "tsx scripts/seed-products.ts",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "clean": "turbo run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@types/pg": "catalog:",
+    "dotenv": "catalog:",
+    "pg": "catalog:",
+    "tsx": "catalog:",
+    "turbo": "^2.8.0",
+    "typescript": "catalog:"
+  },
+  "packageManager": "pnpm@9.15.0"
+}
