@@ -26,10 +26,7 @@ An AI system that automatically converts uploaded scripts into **comic-style vis
 
 ## Tech Stack
 
-- AI: LLM + Image generation models
-- Vision: Stable Diffusion / DALL·E
-- Frontend: Web editor
-- Output: PDF / Image export
+-To Be Updated
 
 ## Outcome
 
