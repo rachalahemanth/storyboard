@@ -324,16 +324,16 @@ async function clearData(client: pg.PoolClient) {
   console.log("→ Clearing existing data...");
 
   // Clear TA data
-  await client.query("DELETE FROM ta.job_board_posts");
-  await client.query("DELETE FROM ta.hris_onboarding");
-  await client.query("DELETE FROM ta.background_checks");
-  await client.query("DELETE FROM ta.offers");
-  await client.query("DELETE FROM ta.evaluations");
-  await client.query("DELETE FROM ta.interviews");
-  await client.query("DELETE FROM ta.applications");
-  await client.query("DELETE FROM ta.job_requisitions");
-  await client.query("DELETE FROM ta.candidates");
-  await client.query("DELETE FROM ta.people");
+  await client.query("DELETE FROM talent.job_board_posts");
+  await client.query("DELETE FROM talent.hris_onboarding");
+  await client.query("DELETE FROM talent.background_checks");
+  await client.query("DELETE FROM talent.offers");
+  await client.query("DELETE FROM talent.evaluations");
+  await client.query("DELETE FROM talent.interviews");
+  await client.query("DELETE FROM talent.applications");
+  await client.query("DELETE FROM talent.job_requisitions");
+  await client.query("DELETE FROM talent.candidates");
+  await client.query("DELETE FROM talent.people");
 
   // Clear auth data for seeded org (keep platform admin)
   await client.query(`
@@ -374,7 +374,7 @@ async function grantAppAccess(client: pg.PoolClient, organizationId: string): Pr
 
   // Check if TA app exists
   const appResult = await client.query(
-    `SELECT id FROM platform.apps WHERE id = 'ta'`
+    `SELECT id FROM platform.apps WHERE id = 'talent'`
   );
 
   if (appResult.rows.length === 0) {
@@ -386,7 +386,7 @@ async function grantAppAccess(client: pg.PoolClient, organizationId: string): Pr
 
   await client.query(`
     INSERT INTO platform.subscriptions (id, organization_id, app_id, status, created_at, updated_at)
-    VALUES ($1, $2, 'ta', 'active', NOW(), NOW())
+    VALUES ($1, $2, 'talent', 'active', NOW(), NOW())
   `, [subscriptionId, organizationId]);
 
   console.log("✓ Granted TA access to organization");
@@ -434,7 +434,7 @@ async function seedRecruiters(
 
     // Create people record linked to auth user
     const personResult = await client.query(`
-      INSERT INTO ta.people (user_id, organization_id, name, email, role_summary)
+      INSERT INTO talent.people (user_id, organization_id, name, email, role_summary)
       VALUES ($1, $2, $3, $4, $5)
       RETURNING person_id
     `, [userId, organizationId, recruiter.name, recruiter.email, recruiter.roleSummary]);
@@ -464,7 +464,7 @@ async function seedCandidates(client: pg.PoolClient, organizationId: string, rec
     const recruiter = recruiters[i % recruiters.length];
     if (!candidate || !recruiter) continue;
     const result = await client.query(
-      `INSERT INTO ta.candidates (organization_id, name, email, phone, resume_text, created_by_id, created_by_name)
+      `INSERT INTO talent.candidates (organization_id, name, email, phone, resume_text, created_by_id, created_by_name)
        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING candidate_id`,
       [organizationId, candidate.name, candidate.email, candidate.phone, candidate.resumeText, recruiter.personId, recruiter.name]
     );
@@ -482,7 +482,7 @@ async function seedJobs(client: pg.PoolClient, organizationId: string, recruiter
     const recruiter = recruiters[i % recruiters.length];
     if (!job || !recruiter) continue;
     const result = await client.query(
-      `INSERT INTO ta.job_requisitions (organization_id, title, department, job_text, status, created_by_id, created_by_name)
+      `INSERT INTO talent.job_requisitions (organization_id, title, department, job_text, status, created_by_id, created_by_name)
        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING job_req_id`,
       [organizationId, job.title, job.department, job.jobText, job.status, recruiter.personId, recruiter.name]
     );
@@ -501,16 +501,16 @@ async function setupEmbeddingSync(client: pg.PoolClient, organizationId: string,
     VALUES (
       'a0000000-0000-0000-0000-000000000001',
       $1,
-      'ta',
+      'talent',
       'Job Requisitions',
       'database',
-      '{"tableName": "ta.job_requisitions", "idColumn": "job_req_id", "contentColumns": ["title", "department", "job_text"]}'::jsonb,
+      '{"tableName": "talent.job_requisitions", "idColumn": "job_req_id", "contentColumns": ["title", "department", "job_text"]}'::jsonb,
       'active',
       $2
     )
     ON CONFLICT (id) DO UPDATE SET
       organization_id = $1,
-      app_id = 'ta',
+      app_id = 'talent',
       config = EXCLUDED.config,
       status = 'active'
   `, [organizationId, createdByUserId]);
@@ -521,23 +521,23 @@ async function setupEmbeddingSync(client: pg.PoolClient, organizationId: string,
     VALUES (
       'a0000000-0000-0000-0000-000000000002',
       $1,
-      'ta',
+      'talent',
       'Candidates',
       'database',
-      '{"tableName": "ta.candidates", "idColumn": "candidate_id", "contentColumns": ["name", "email", "resume_text"]}'::jsonb,
+      '{"tableName": "talent.candidates", "idColumn": "candidate_id", "contentColumns": ["name", "email", "resume_text"]}'::jsonb,
       'active',
       $2
     )
     ON CONFLICT (id) DO UPDATE SET
       organization_id = $1,
-      app_id = 'ta',
+      app_id = 'talent',
       config = EXCLUDED.config,
       status = 'active'
   `, [organizationId, createdByUserId]);
 
   // Enable triggers on tables
-  await client.query(`SELECT data.enable_embedding_sync('ta', 'job_requisitions')`);
-  await client.query(`SELECT data.enable_embedding_sync('ta', 'candidates')`);
+  await client.query(`SELECT data.enable_embedding_sync('talent', 'job_requisitions')`);
+  await client.query(`SELECT data.enable_embedding_sync('talent', 'candidates')`);
 
   console.log("✓ Embedding sync configured for job_requisitions and candidates");
 }
@@ -574,7 +574,7 @@ async function seedApplications(
       appliedJobs.add(jobId);
 
       await client.query(
-        `INSERT INTO ta.applications (organization_id, candidate_id, candidate_name, candidate_email, job_req_id, job_title, status, application_text, created_by_id, created_by_name)
+        `INSERT INTO talent.applications (organization_id, candidate_id, candidate_name, candidate_email, job_req_id, job_title, status, application_text, created_by_id, created_by_name)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
           organizationId,
