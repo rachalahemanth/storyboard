@@ -23,7 +23,7 @@ import { hashPassword } from "better-auth/crypto";
 const { Pool } = pg;
 
 const DATABASE_URL =
-  process.env.CORE_DATABASE_URL || "postgres://postgres:password@localhost:5432/azntai";
+  process.env.CORE_DATABASE_URL || "postgres://postgres:postgres@localhost:5432/azntai";
 
 const pool = new Pool({ connectionString: DATABASE_URL });
 

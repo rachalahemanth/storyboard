@@ -12,6 +12,7 @@
  *   pnpm db:setup --reset talent   # Drop, recreate, setup talent
  */
 
+
 import "dotenv/config";
 import { execSync } from "child_process";
 import { existsSync, readdirSync } from "fs";
@@ -19,8 +20,14 @@ import { join } from "path";
 import { randomBytes } from "crypto";
 import { hashPassword } from "better-auth/crypto";
 
-const DATABASE_URL =
-  process.env.CORE_DATABASE_URL || "postgres://postgres:password@localhost:5432/azntai";
+if (!process.env.CORE_DATABASE_URL) {
+  throw new Error("CORE_DATABASE_URL is not set. Check your .env file.");
+}
+
+const DATABASE_URL = process.env.CORE_DATABASE_URL;
+
+
+
 const url = new URL(DATABASE_URL);
 const dbName = url.pathname.slice(1);
 
@@ -45,10 +52,10 @@ const EXCELLIGENT_CONFIG = {
   },
 };
 
-// Connection to 'postgres' database for admin operations
+// Connection to 'template1' database for admin operations
 function getAdminUrl(): string {
   const adminUrl = new URL(DATABASE_URL);
-  adminUrl.pathname = "/postgres";
+  adminUrl.pathname = "/template1";
   return adminUrl.toString();
 }
 

@@ -1,6 +1,8 @@
 services:
   postgres:
-    image: ghcr.io/tembo-io/pgmq-pgvector:pg15
+    build:
+      context: .
+      dockerfile: docker/postgres.Dockerfile
     container_name: azntai-postgres
     environment:
       POSTGRES_USER: postgres
