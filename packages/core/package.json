@@ -47,7 +47,7 @@
     "./scripts/install-pgflow": "./scripts/install-pgflow.ts"
   },
   "scripts": {
-    "db:push": "drizzle-kit push",
+    "db:push": "drizzle-kit push --force",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "type-check": "tsc --noEmit",
